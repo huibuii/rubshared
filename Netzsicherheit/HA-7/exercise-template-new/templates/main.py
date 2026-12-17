@@ -1,10 +1,12 @@
 #pcapPath = "pcaps/ikev1-psk-aggressive-mode.pcapng"
 #dictPath = "dict/list.txt"
 
+
 pcapPath = "pcaps/ikev1-psk-aggressive-mode-simple.pcapng"
 dictPath = "dict/list-simple.txt"
 
 from scapy.all import *
+from hashlib import sha256
 import unittest
 import ikev1_pcapReader as pcapReader
 import ikev1_payloadParser as ikeParser

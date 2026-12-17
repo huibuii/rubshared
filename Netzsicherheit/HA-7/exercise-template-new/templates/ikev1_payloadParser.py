@@ -1,5 +1,8 @@
+from scapy.all import *
+
+
 def getIniatorSAPacket(packets: []) -> scapy.layers.isakmp.ISAKMP:
-    #TODO Get frist initiator SA ISAKMP layer
+    print(packets)
 
 def getResponderSAPacket(packets: []) -> scapy.layers.isakmp.ISAKMP:
     #TODO Get first responder SA ISAKMP layer
