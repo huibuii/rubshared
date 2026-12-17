@@ -8,8 +8,8 @@ dictPath = "dict/list-simple.txt"
 from scapy.all import *
 from hashlib import sha256
 import unittest
-import ikev1_pcapReader as pcapReader
-import ikev1_payloadParser as ikeParser
+import templates.ikev1_pcapReader as pcapReader
+import templates.ikev1_payloadParser as ikeParser
 
 class TestStringMethods(unittest.TestCase):
     initSAPacketHash = 'd2e89614bf3b3db2bfa49ac0f2c3886afd334ba4dfb8d83ac7ce2845fb4b8fbc'
@@ -120,10 +120,16 @@ class TestStringMethods(unittest.TestCase):
 
 def bytesToHex(byteStr):
     # TODO: convert bytes to hex
+
+    return bytesToHex(byteStr)
+
     raise NotImplementedError("You have to implement this function.")
 
 def computeKeyFromValues(values):
-    # TODO: This function computes the key k from nonces, and psk 
+
+    # TODO: This function computes the key k from nonces, and psk
+
+
     raise NotImplementedError("You have to implement this function.")
 
 def computeHashRFromValues(values):
@@ -134,6 +140,10 @@ def computeHashRFromValues(values):
 
 if __name__ == '__main__':
     # TODO
+    
+
+
+
     # 1. open pcap
     # 2. get required values
     # 3. read dict line by line
