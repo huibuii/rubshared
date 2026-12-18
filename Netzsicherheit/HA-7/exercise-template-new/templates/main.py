@@ -1,15 +1,18 @@
-#pcapPath = "pcaps/ikev1-psk-aggressive-mode.pcapng"
-#dictPath = "dict/list.txt"
+pcapPath = "pcaps/ikev1-psk-aggressive-mode.pcapng"
+dictPath = "dict/list.txt"
 
 
-pcapPath = "pcaps/ikev1-psk-aggressive-mode-simple.pcapng"
-dictPath = "dict/list-simple.txt"
+#pcapPath = "pcaps/ikev1-psk-aggressive-mode-simple.pcapng"
+#dictPath = "dict/list-simple.txt"
 
 from scapy.all import *
+import hmac
 from hashlib import sha256
 import unittest
 import templates.ikev1_pcapReader as pcapReader
 import templates.ikev1_payloadParser as ikeParser
+from scapy.layers.isakmp import ISAKMP_payload_KE, ISAKMP_payload_Nonce, ISAKMP_payload_SA
+
 
 class TestStringMethods(unittest.TestCase):
     initSAPacketHash = 'd2e89614bf3b3db2bfa49ac0f2c3886afd334ba4dfb8d83ac7ce2845fb4b8fbc'
@@ -118,35 +121,68 @@ class TestStringMethods(unittest.TestCase):
 # Implement your code here DO NOT touch functions above   #
 ###########################################################
 
-def bytesToHex(byteStr):
-    # TODO: convert bytes to hex
 
-    return bytesToHex(byteStr)
+
+
+def bytesToHex(byteStr):
+
+    return byteStr.hex()
 
     raise NotImplementedError("You have to implement this function.")
 
 def computeKeyFromValues(values):
 
-    # TODO: This function computes the key k from nonces, and psk
-
+    return hmac.new(values["password"], values["nI"] + values["nR"], values["alg"]).digest()
 
     raise NotImplementedError("You have to implement this function.")
 
 def computeHashRFromValues(values):
     # TODO: This function computes the Responder Hash (prf_2) you have to use
     # to compare against the existing one from the pcapng file
+    k = computeKeyFromValues(values)
+    return hmac.new(k, values["g^y"]
+                     + values["g^x"]
+                     + values["ckyR"]
+                     + values["ckyI"]
+                     + values["SAi"]
+                     + values["IDr"],
+                       values["alg"]).digest()
+
+
     raise NotImplementedError("You have to implement this function.")
 
 
 if __name__ == '__main__':
     # TODO
-    
+    packets = pcapReader.openPCAPFile(pcapPath)
+    ISAKMPpackets = pcapReader.getISAKMPPackets(packets)
+    m1 = ikeParser.getIniatorSAPacket(ISAKMPpackets)
+    m2 = ikeParser.getResponderSAPacket(ISAKMPpackets)
 
+    values = {
 
+        "g^x" : ikeParser.getPayloadFromISAKMP(m1, ISAKMP_payload_KE),
+        "g^y" : ikeParser.getPayloadFromISAKMP(m2, ISAKMP_payload_KE),
+        "nI"  : ikeParser.getPayloadFromISAKMP(m1, ISAKMP_payload_Nonce),
+        "nR"  : ikeParser.getPayloadFromISAKMP(m2, ISAKMP_payload_Nonce),
+        "ckyI": ikeParser.getCookieFromISAKMP(m1, False),
+        "ckyR": ikeParser.getCookieFromISAKMP(m2, True),
+        "SAi" : ikeParser.getSAPayloadFromInitPacket(m1),
+        "IDr" : ikeParser.getResponderIDFromRespPacket(m2),
+        "alg" : ikeParser.getAlg(m1)
+    }
 
-    # 1. open pcap
-    # 2. get required values
-    # 3. read dict line by line
-    # 4. compute key and hashe and compare to existing value
-    raise NotImplementedError("You have to implement this function.")
-    unittest.main()
+    target = ikeParser.getRespHashfromPacket(m2)
+    print("Target Hash:", bytesToHex(target))
+
+    with open(dictPath, "rb") as f:
+        for line in f:
+            psk = line.rstrip(b"\r\n")
+            values["password"] = psk
+            computed = computeHashRFromValues(values)
+            if computed == target:
+                print(f"Passwort gefunden: {psk.decode(errors='replace')}")
+                print("Computed Hash:", bytesToHex(computed))
+                break
+        else:
+           print("Passwort nicht gefunden")
