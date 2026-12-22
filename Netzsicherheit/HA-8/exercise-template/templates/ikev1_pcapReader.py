@@ -1,6 +1,9 @@
-def openPCAPFile(path):
-    #TODO Your Code here
+from scapy.all import ISAKMP, PacketList, rdpcap
 
-# returns only the ISAKMP Layer of the Packet
-def getISAKMPPackets(packets):
-    #TODO Your Code here
+
+def openPCAPFile(path: str) -> PacketList:
+    return rdpcap(path)
+
+
+def getISAKMPPackets(packets: PacketList) -> list:
+    return [packet[ISAKMP] for packet in packets if ISAKMP in packet]
