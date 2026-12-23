@@ -6,4 +6,4 @@ def openPCAPFile(path: str) -> PacketList:
 
 
 def getISAKMPPackets(packets: PacketList) -> list:
-    return [packet[ISAKMP] for packet in packets if ISAKMP in packet]
+    return [packet for packet in packets if ISAKMP in packet]
