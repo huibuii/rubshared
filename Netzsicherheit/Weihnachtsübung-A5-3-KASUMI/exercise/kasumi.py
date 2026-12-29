@@ -67,8 +67,6 @@ class Kasumi:
         :param KLi: 32-bit subkey KL_i as a tuple of two 16-bit values KL_i,1, KL_i,2
         :return: 32-bit output FL(I, KL_i)
         """
-        if not 0 <= I < 2 ** 32:
-            raise ValueError("I must be a 32-bit value")
 
         bytes = I.to_bytes(4, "big")
         L = int.from_bytes(bytes[:2], "big")
@@ -77,10 +75,10 @@ class Kasumi:
         KLi_2 = KLi[1]
 
         R_sharp = R ^ Kasumi.rotl16((L & KLi_1), 2)
-        L_sharp = L ^ Kasumi.rotl16((R_sharp & KLi_2), 2)
+        L_sharp = L ^ Kasumi.rotl16((R_sharp | KLi_2), 2)
 
         O = L_sharp.to_bytes(2, "big") + R_sharp.to_bytes(2, "big")
-        return int.from_bytes(O, "big")  
+        return int.from_bytes(O, "big")
 
 
     @staticmethod
@@ -92,8 +90,26 @@ class Kasumi:
         :param KIij: 16-bit subkey KI_i,j
         :return: 16-bit output FI(I, KI_i,j)
         """
-        # TODO: Implement KASUMI's FI function below (remove the stub call).
-        return kasumi_fi_stub(I, KIij)
+        bits = format(I, "016b")
+        L_0 = int(bits[:9], 2)
+        R_0 = int(bits[9:], 2)
+        KIij_bits = format(KIij, "016b")
+        KIij_1 = int(KIij_bits[:7], 2)
+        KIij_2 = int(KIij_bits[7:], 2)
+        L_1 = R_0
+        R_1 = Kasumi._S9[L_0] ^ R_0
+        L_2 = R_1 ^ KIij_2
+        R_2 = Kasumi._S7[L_1] ^ (R_1 & 0x7F) ^ KIij_1
+        L_3 = R_2
+        R_3 = Kasumi._S9[L_2] ^ R_2
+        L_4 = Kasumi._S7[L_3] ^ (R_3 & 0x7F)
+        R_4 = R_3
+
+        O = format(L_4, "07b") + format(R_4, "09b")
+        return int(O, 2)
+
+
+
 
     @staticmethod
     def _FO(I: int, KOi: tuple[int, int, int], KIi: tuple[int, int, int]) -> int:
