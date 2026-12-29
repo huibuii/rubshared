@@ -109,8 +109,6 @@ class Kasumi:
         return int(O, 2)
 
 
-
-
     @staticmethod
     def _FO(I: int, KOi: tuple[int, int, int], KIi: tuple[int, int, int]) -> int:
         """
@@ -121,8 +119,9 @@ class Kasumi:
         :param KIi: 48-bit subkey KI_i as a tuple of three 16-bit values KI_i,1, KI_i,2, KI_i,3
         :return: 32-bit output FO(I, KO_i, KI_i)
         """
-        # TODO: Implement KASUMI's FO function below (remove the stub call). The subfunction FI is implemented as self._FI.
-        return kasumi_fo_stub(I, KOi, KIi)
+        
+
+
 
     def encrypt(self, pt: bytes) -> bytes:
         """
