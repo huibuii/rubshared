@@ -221,8 +221,22 @@ class Kasumi:
         :param pt: 64-bit plaintext block as int
         :return: 64-bit ciphertext block as int
         """
-        # TODO: Implement the main KASUMI encryption below (remove the stub call). The round function f_i is implemented as self._f.
-        return kasumi_encrypt_stub(self._K, pt)
+
+        R = {}
+        L = {}
+        Pbits = format(pt, "064b")
+        L[0] = int(Pbits[:32], 2)
+        R[0] = int(Pbits[32:], 2)
+
+
+        for i in range(1,9):
+            R[i] = L[i-1]
+            L[i] = R[i-1] ^ Kasumi._f(i, L[i-1], self._KL[i-1], self._KO[i-1], self._KI[i-1])
+
+        O = format(L[8], "032b") + format(R[8], "032b")
+
+        return int(O, 2)
+
 
     def decrypt(self, ct: bytes) -> bytes:
         """
