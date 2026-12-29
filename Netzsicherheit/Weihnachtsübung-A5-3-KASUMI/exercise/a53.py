@@ -22,8 +22,10 @@ class A53:
         :param cl: number of output bits CL
         :return: CL-bit KGCORE output CO
         """
-        # TODO: Implement A5/3's KGCORE function below.
-        pass
+
+
+
+
 
     def keystream(self, count: int) -> tuple[int, int]:
         """
