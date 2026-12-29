@@ -1,0 +1,13 @@
+################################################################################
+#                                                                              #
+#                  DO NOT EDIT, RENAME, OR REMOVE THIS FILE                    #
+#                                                                              #
+#   This file defines the strict dependency list for this assignment.          #
+#                                                                              #
+#   You are NOT permitted to use any third-party libraries in your             #
+#   own implementation. Please rely on the Python Standard Library only.       #
+#                                                                              #
+################################################################################
+requests==2.32.5
+pytest==9.0.1
+pytest-dependency==0.6.0
