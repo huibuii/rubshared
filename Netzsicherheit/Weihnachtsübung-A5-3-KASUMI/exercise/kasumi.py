@@ -53,6 +53,13 @@ class Kasumi:
         return kasumi_f_stub(i, I, KLi, KOi, KIi)
 
     @staticmethod
+    def rotl16(x: int, n: int) -> int:
+        """helping function rotating left a 16bit value."""
+        bits = format(x, "016b")
+        rotated = bits[n:] + bits[:n]
+        return int(rotated, 2)
+
+    @staticmethod
     def _FL(I: int, KLi: tuple[int, int]) -> int:
         """
         KASUMI's FL function
@@ -60,8 +67,21 @@ class Kasumi:
         :param KLi: 32-bit subkey KL_i as a tuple of two 16-bit values KL_i,1, KL_i,2
         :return: 32-bit output FL(I, KL_i)
         """
-        # TODO: Implement KASUMI's FL function below (remove the stub call).
-        return kasumi_fl_stub(I, KLi)
+        if not 0 <= I < 2 ** 32:
+            raise ValueError("I must be a 32-bit value")
+
+        bytes = I.to_bytes(4, "big")
+        L = int.from_bytes(bytes[:2], "big")
+        R = int.from_bytes(bytes[2:], "big")
+        KLi_1 = KLi[0]
+        KLi_2 = KLi[1]
+
+        R_sharp = R ^ Kasumi.rotl16((L & KLi_1), 2)
+        L_sharp = L ^ Kasumi.rotl16((R_sharp & KLi_2), 2)
+
+        O = L_sharp.to_bytes(2, "big") + R_sharp.to_bytes(2, "big")
+        return int.from_bytes(O, "big")  
+
 
     @staticmethod
     def _FI(I: int, KIij: int) -> int:
