@@ -29,8 +29,67 @@ class Kasumi:
         """
         KASUMI's key schedule
         """
-        # TODO: Implement KASUMI's key schedule below (remove the stub call)
-        self._KL, self._KO, self._KI = kasumi_key_schedule_stub(self._K)
+        def rotl(x: int, n: int) -> int:
+            """Rotates a 16-bit value left by n bits."""
+            bits = format(x, "016b")
+            return int(bits[n:] + bits[:n], 2)
+
+
+        C = 0x0123456789ABCDEFFEDCBA9876543210
+        K_sharp = self._K ^ C
+        K_sharp_bits = format(K_sharp, "0128b")
+
+        K_bits = format(self._K, "0128b")
+
+        K = {}
+        K[0] = int(K_bits[:16], 2)
+        K[1] = int(K_bits[16:32], 2)
+        K[2] = int(K_bits[32:48], 2)
+        K[3] = int(K_bits[48:64], 2)
+        K[4] = int(K_bits[64:80], 2)
+        K[5] = int(K_bits[80:96], 2)
+        K[6] = int(K_bits[96:112], 2)
+        K[7] = int(K_bits[112:], 2)
+
+        K_sharp_blocks = {}
+        K_sharp_blocks[0] = int(K_sharp_bits[:16], 2)
+        K_sharp_blocks[1] = int(K_sharp_bits[16:32], 2)
+        K_sharp_blocks[2] = int(K_sharp_bits[32:48], 2)
+        K_sharp_blocks[3] = int(K_sharp_bits[48:64], 2)
+        K_sharp_blocks[4] = int(K_sharp_bits[64:80], 2)
+        K_sharp_blocks[5] = int(K_sharp_bits[80:96], 2)
+        K_sharp_blocks[6] = int(K_sharp_bits[96:112], 2)
+        K_sharp_blocks[7] = int(K_sharp_bits[112:], 2)
+
+        # KL: two subkeys per round (round 1 is stored at index 0)
+        self._KL[0] = (rotl(K[0], 2), K_sharp_blocks[2])
+        self._KL[1] = (rotl(K[1], 2), K_sharp_blocks[3])
+        self._KL[2] = (rotl(K[2], 2), K_sharp_blocks[4])
+        self._KL[3] = (rotl(K[3], 2), K_sharp_blocks[5])
+        self._KL[4] = (rotl(K[4], 2), K_sharp_blocks[6])
+        self._KL[5] = (rotl(K[5], 2), K_sharp_blocks[7])
+        self._KL[6] = (rotl(K[6], 2), K_sharp_blocks[0])
+        self._KL[7] = (rotl(K[7], 2), K_sharp_blocks[1])
+
+        # KO: three subkeys per round
+        self._KO[0] = (rotl(K[1], 7), rotl(K[5], 10), rotl(K[6], 15))
+        self._KO[1] = (rotl(K[2], 7), rotl(K[6], 10), rotl(K[7], 15))
+        self._KO[2] = (rotl(K[3], 7), rotl(K[7], 10), rotl(K[0], 15))
+        self._KO[3] = (rotl(K[4], 7), rotl(K[0], 10), rotl(K[1], 15))
+        self._KO[4] = (rotl(K[5], 7), rotl(K[1], 10), rotl(K[2], 15))
+        self._KO[5] = (rotl(K[6], 7), rotl(K[2], 10), rotl(K[3], 15))
+        self._KO[6] = (rotl(K[7], 7), rotl(K[3], 10), rotl(K[4], 15))
+        self._KO[7] = (rotl(K[0], 7), rotl(K[4], 10), rotl(K[5], 15))
+
+        # KI: three subkeys per round
+        self._KI[0] = (K_sharp_blocks[5], K_sharp_blocks[4], K_sharp_blocks[7])
+        self._KI[1] = (K_sharp_blocks[6], K_sharp_blocks[5], K_sharp_blocks[0])
+        self._KI[2] = (K_sharp_blocks[7], K_sharp_blocks[6], K_sharp_blocks[1])
+        self._KI[3] = (K_sharp_blocks[0], K_sharp_blocks[7], K_sharp_blocks[2])
+        self._KI[4] = (K_sharp_blocks[1], K_sharp_blocks[0], K_sharp_blocks[3])
+        self._KI[5] = (K_sharp_blocks[2], K_sharp_blocks[1], K_sharp_blocks[4])
+        self._KI[6] = (K_sharp_blocks[3], K_sharp_blocks[2], K_sharp_blocks[5])
+        self._KI[7] = (K_sharp_blocks[4], K_sharp_blocks[3], K_sharp_blocks[6])
 
     @staticmethod
     def _f(
