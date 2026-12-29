@@ -49,15 +49,18 @@ class Kasumi:
         :param KIi: 48-bit subkey KI_i for the current round as tuple of three 16-bit values for the FI function
         :return: 32-bit output O
         """
-        # TODO: Implement KASUMI's round function f_i below (remove the stub call). The subfunctions FO and FL are implemented as self._FO resp. self._FL.
-        return kasumi_f_stub(i, I, KLi, KOi, KIi)
 
-    @staticmethod
-    def rotl16(x: int, n: int) -> int:
-        """helping function rotating left a 16bit value."""
-        bits = format(x, "016b")
-        rotated = bits[n:] + bits[:n]
-        return int(rotated, 2)
+        if i % 2 == 1:
+            O = Kasumi._FO(Kasumi._FL(I, KLi), KOi, KIi)
+        else:
+            O = Kasumi._FL(Kasumi._FO(I, KOi, KIi), KLi)
+
+
+        return O
+
+
+
+
 
     @staticmethod
     def _FL(I: int, KLi: tuple[int, int]) -> int:
@@ -68,17 +71,20 @@ class Kasumi:
         :return: 32-bit output FL(I, KL_i)
         """
 
-        bytes = I.to_bytes(4, "big")
-        L = int.from_bytes(bytes[:2], "big")
-        R = int.from_bytes(bytes[2:], "big")
+        bits = format(I, "032b")
+        L = int(bits[:16], 2)
+        R = int(bits[16:], 2)
         KLi_1 = KLi[0]
         KLi_2 = KLi[1]
 
-        R_sharp = R ^ Kasumi.rotl16((L & KLi_1), 2)
-        L_sharp = L ^ Kasumi.rotl16((R_sharp | KLi_2), 2)
+        x = format(L & KLi_1, "016b")
+        R_sharp = R ^ int(x[2:] + x[:2], 2)
 
-        O = L_sharp.to_bytes(2, "big") + R_sharp.to_bytes(2, "big")
-        return int.from_bytes(O, "big")
+        y = format(R_sharp | KLi_2, "016b")
+        L_sharp = L ^ int(y[2:] + y[:2], 2)
+
+        O = format(L_sharp, "016b") + format(R_sharp, "016b")
+        return int(O, 2)
 
 
     @staticmethod
@@ -119,7 +125,22 @@ class Kasumi:
         :param KIi: 48-bit subkey KI_i as a tuple of three 16-bit values KI_i,1, KI_i,2, KI_i,3
         :return: 32-bit output FO(I, KO_i, KI_i)
         """
-        
+
+        bits = format(I, "032b")
+        R = {}
+        L = {}
+        L[0] = int(bits[:16], 2)
+        R[0] = int(bits[16:], 2)
+
+
+        for j in range(1, 4):
+
+            R[j] = Kasumi._FI(L[j-1] ^ KOi[j-1], KIi[j-1]) ^ R[j-1]
+            L[j] = R[j-1]
+
+        O = format(L[3], "016b") + format(R[3], "016b")
+        return int(O, 2)
+
 
 
 
