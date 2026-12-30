@@ -27,6 +27,7 @@ class A53:
 
 
 
+
     def keystream(self, count: int) -> tuple[int, int]:
         """
         Generates 228 bits of A5/3 keystream for the given COUNT value separated into two blocks of 114 bits each.
