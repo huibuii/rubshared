@@ -1,3 +1,9 @@
+try:
+    from .kasumi import Kasumi
+except ImportError:
+    from kasumi import Kasumi
+import math
+
 class A53:
     def __init__(self, Kc: bytes):
         """
@@ -22,6 +28,40 @@ class A53:
         :param cl: number of output bits CL
         :return: CL-bit KGCORE output CO
         """
+        KM = 0x55555555555555555555555555555555
+        ca_bits = format(ca, "08b")
+        cb_bits = format(cb, "05b")
+        cc_bits = format(cc, "032b")
+        cd_bits = format(cd, "01b")
+        ce_bits = format(ce, "016b")
+
+        K_sharp = ck ^ KM
+        A_in = cc_bits + cb_bits + cd_bits + "00" + ca_bits + ce_bits
+
+        cipher = Kasumi(K_sharp.to_bytes(16, "big"))
+        A_out = cipher._encrypt(int(A_in, 2))
+
+
+        KSB = {}
+        KSB[0] = 0
+
+        blocks = math.ceil(cl / 64)
+        cipher = Kasumi(ck.to_bytes(16, "big"))
+        for i in range(1, blocks + 1):
+            KSB[i] = cipher._encrypt((A_out ^ (i-1)) ^ KSB[i-1])
+
+
+        blocksleft = cl // 64
+        rest = cl % 64
+        c_0 = ""
+        for i in range(1, blocksleft + 1):
+            c_0 += format(KSB[i], "064b")
+
+        if rest != 0:
+            lastblock = format(KSB[blocksleft+1], "064b")
+            c_0 += lastblock[:rest]
+
+        return int(c_0, 2)
 
 
 
@@ -34,5 +74,18 @@ class A53:
         :param count: 32-bit COUNT value
         :return: tuple (BLOCK1, BLOCK2) of two 114-bit keystream blocks (228 bits total)
         """
-        # TODO: Implement A5/3's keystream generation below. The KGCORE function is implemented as self._kgcore.
-        pass
+        CA = 0x0F
+        CB = 0x00
+        CC = count
+        CD = 0x00
+        CE = 0x0000
+        CK = self.Kc
+        CL = 228
+
+        out = self._kgcore(CA, CB, CC, CD, CE, CK, CL)
+        out_bits = format(out, "0228b")
+
+        block1 = int(out_bits[:114], 2)
+        block2 = int(out_bits[114:], 2)
+
+        return block1, block2

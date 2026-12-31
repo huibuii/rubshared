@@ -1,9 +1,3 @@
-try:
-    from .stub import *
-except ImportError:
-    from stub import *
-
-
 class Kasumi:
     def __init__(self, key: bytes) -> None:
         """
@@ -61,7 +55,7 @@ class Kasumi:
         K_sharp_blocks[6] = int(K_sharp_bits[96:112], 2)
         K_sharp_blocks[7] = int(K_sharp_bits[112:], 2)
 
-        # KL: two subkeys per round (round 1 is stored at index 0)
+
         self._KL[0] = (rotl(K[0], 2), K_sharp_blocks[2])
         self._KL[1] = (rotl(K[1], 2), K_sharp_blocks[3])
         self._KL[2] = (rotl(K[2], 2), K_sharp_blocks[4])
@@ -71,7 +65,7 @@ class Kasumi:
         self._KL[6] = (rotl(K[6], 2), K_sharp_blocks[0])
         self._KL[7] = (rotl(K[7], 2), K_sharp_blocks[1])
 
-        # KO: three subkeys per round
+
         self._KO[0] = (rotl(K[1], 7), rotl(K[5], 10), rotl(K[6], 15))
         self._KO[1] = (rotl(K[2], 7), rotl(K[6], 10), rotl(K[7], 15))
         self._KO[2] = (rotl(K[3], 7), rotl(K[7], 10), rotl(K[0], 15))
@@ -81,7 +75,7 @@ class Kasumi:
         self._KO[6] = (rotl(K[7], 7), rotl(K[3], 10), rotl(K[4], 15))
         self._KO[7] = (rotl(K[0], 7), rotl(K[4], 10), rotl(K[5], 15))
 
-        # KI: three subkeys per round
+
         self._KI[0] = (K_sharp_blocks[5], K_sharp_blocks[4], K_sharp_blocks[7])
         self._KI[1] = (K_sharp_blocks[6], K_sharp_blocks[5], K_sharp_blocks[0])
         self._KI[2] = (K_sharp_blocks[7], K_sharp_blocks[6], K_sharp_blocks[1])
